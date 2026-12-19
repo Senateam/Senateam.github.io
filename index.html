@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rasheed Adarijo</title>
+<meta name="description" content="Rasheed Adarijo, energy systems engineer in Lagos, Nigeria: electricity planning, energy data analysis and project finance for distributed energy.">
+<meta property="og:title" content="Rasheed Adarijo · Energy systems engineer">
+<meta property="og:description" content="Electricity planning, energy data and project finance for distributed energy in Nigeria and beyond.">
+<meta property="og:image" content="assets/photo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:#4fb3e8;--ink:#10223a;--or:#ff7a1a;
+--bg:light-dark(#ffffff,#0b1726);--tx:light-dark(#10223a,#e9eff6);--mute:light-dark(#4f5f73,#9fb0c3);
+--line:light-dark(#dfe6ee,#1f3047);--panel:light-dark(#f1f6fa,#112033)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,nav .me{font-family:Outfit,Inter,system-ui,sans-serif}
+h1{font-size:clamp(36px,5vw,56px);line-height:1.03;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;font-weight:700}
+h3{font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:66ch}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.sub{color:var(--mute)}
+nav{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;padding:0 max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:60px}
+nav .me{font-weight:700;font-size:18px;text-decoration:none;margin-right:auto}
+nav .links{display:flex;gap:18px;overflow-x:auto}
+nav .links a{text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 0;color:#d6e4f2}
+nav .links a:hover,nav .links a:focus-visible{color:#fff;text-decoration:underline}
+@media(max-width:640px){nav .links a:not(.k){display:none}}
+.hero{background:var(--sky);color:var(--ink)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,5vw,64px);align-items:center}
+@media(max-width:820px){.hero .grid{grid-template-columns:minmax(0,1fr)}.hero figure{max-width:340px}}
+.hero .lede{font-size:18px;max-width:58ch}
+.hero figure{margin:0;position:relative}
+.hero img{width:100%;height:auto;display:block;border-radius:18px;box-shadow:12px 12px 0 var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 6px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.p{background:var(--ink);color:#fff}
+.btn:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:15px;font-weight:600}
+.facts span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--or);margin-right:8px;vertical-align:1px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:900px){.feat{grid-template-columns:minmax(0,1fr)}}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;background:var(--bg);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.card .art{height:170px;position:relative;overflow:hidden}
+.card .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .tag{font-size:13px;color:var(--mute);font-weight:600}
+.card .num{font-size:30px;font-weight:800;line-height:1}
+.card .go{margin-top:auto;font-weight:600;color:var(--or)}
+.a1{background:#ffc61a;padding:22px}
+.a1 .bars{display:flex;align-items:flex-end;gap:8px;height:100%}
+.a1 .bars div{flex:1;background:#141414;border-radius:4px 4px 0 0}
+.a1 .bars div.r{background:#e0301e}
+.a2{background:#d9dde1}
+.a2 img{position:absolute;inset:-10% 0 auto 18%;width:72%;height:auto}
+.a3{background:#1d4a33;padding:20px 22px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.a3 div{height:14px;border-radius:3px;background:#f2c14e}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:900px){.more{grid-template-columns:minmax(0,1fr)}}
+.mini{border-top:3px solid var(--tx);padding-top:12px}
+.mini .tag{font-size:13px;color:var(--mute);font-weight:600}
+.alt{background:var(--panel)}
+.tl{list-style:none;padding:0;margin:18px 0 0;position:relative}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 22px 34px}
+.tl li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;background:var(--sky);border:3px solid var(--bg)}
+.tl .when{font-size:14px;color:var(--mute);font-weight:600}
+.tl p{margin:4px 0 0;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.pubs{padding-left:20px;margin:14px 0 0}
+.pubs li{margin-bottom:12px}
+.pubs .v{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chips span{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.alt .chips span{background:var(--bg)}
+.edu div{margin-bottom:16px}
+.contact{background:var(--ink);color:#e9eff6}
+.contact .sub{color:#9fb0c3}
+.clist{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:18px}
+.clist a{display:block;padding:14px 16px;border:1px solid #2b4262;border-radius:12px;text-decoration:none}
+.clist a:hover,.clist a:focus-visible{border-color:var(--sky)}
+.clist b{display:block;font-family:Outfit,sans-serif;font-size:17px}
+.clist span{font-size:14px;color:#9fb0c3;overflow-wrap:anywhere}
+footer{background:var(--ink);color:#9fb0c3;font-size:14px;padding:0 max(5vw,16px) 28px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+ <div class="wrap">
+  <a class="me" href="#top">Rasheed Adarijo</a>
+  <div class="links"><a href="#projects" class="k">Projects</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="#skills">Skills</a><a href="#contact" class="k">Contact</a></div>
+ </div>
+</nav>
+
+<header class="band hero" id="top">
+ <div class="wrap grid">
+  <div>
+   <h1>Rasheed Adarijo</h1>
+   <p class="lede"><b>Energy systems engineer in Lagos, Nigeria.</b> I work where electricity planning meets data and finance: screening settlements for productive use of energy, ranking districts for clinic solar with GIS, and building project-finance models for distributed energy.</p>
+   <p class="lede">My background runs from a 1,320 MW thermal power station to EV charging networks and refinery instrumentation, and on to research in power-system optimisation and microgrids.</p>
+   <div class="cta">
+    <a class="btn p" href="#projects">See my projects</a>
+    <a class="btn" href="https://drive.google.com/file/d/16W4bW19v9coUO7-TjOh770WtWb-UO2cd/view?usp=sharing">CV</a>
+    <a class="btn" href="#contact">Get in touch</a>
+   </div>
+   <div class="facts"><span>Best Paper, IEEE SYSCON 2025</span><span>3 published papers, 1 under review</span><span>M.S. Electrical and Computer Engineering (Energy Systems), Carnegie Mellon University</span></div>
+  </div>
+  <figure><img src="assets/photo.jpg" width="864" height="1080" alt="Portrait of Rasheed Adarijo in a blue shirt, arms folded, smiling"></figure>
+ </div>
+</header>
+
+<section class="band" id="projects">
+ <div class="wrap">
+  <h2>Featured projects</h2>
+  <p class="sub">Interactive pages built from my own models and analysis. Each opens with its finding, then lets you test the assumptions behind it.</p>
+  <div class="feat">
+   <a class="card" href="projects/battery-swap/">
+    <div class="art a1" aria-hidden="true"><div class="bars"><div style="height:46%"></div><div style="height:52%"></div><div style="height:58%"></div><div style="height:66%"></div><div style="height:74%"></div><div class="r" style="height:20%"></div><div style="height:84%"></div><div style="height:92%"></div><div style="height:100%"></div></div></div>
+    <div class="body"><span class="tag">Project finance · Lagos · Interactive</span><h3>Can a battery-swap Keke fleet pay its debts?</h3><span class="num">29.9%</span><span class="sub">equity IRR at base case, but debt service fails below 161 swaps a day. Drag the sliders to test demand, interest rates and a Naira shock.</span><span class="go">Open the calculator →</span></div>
+   </a>
+   <a class="card" href="projects/uganda-clinic-solar/">
+    <div class="art a2" aria-hidden="true"><img src="projects/uganda-clinic-solar/map.png" alt=""></div>
+    <div class="body"><span class="tag">GIS · Energy Access Explorer · Interactive</span><h3>Where should US$1 million of clinic solar go in Uganda?</h3><span class="num">29 systems</span><span class="sub">in six districts, from 1,818 screened facilities. Switch between three indices and see why the neediest districts far from the grid need another route.</span><span class="go">Open the explorer →</span></div>
+   </a>
+   <a class="card" href="projects/rea-farm-power/">
+    <div class="art a3" aria-hidden="true"><div style="width:100%"></div><div style="width:86%"></div><div style="width:43%"></div><div style="width:32%"></div><div style="width:8%"></div></div>
+    <div class="body"><span class="tag">Multi-criteria analysis · Nigeria · REA data</span><h3>Where should Nigeria's Rural Electrification Agency look first for farm power?</h3><span class="num">8 of 2,795</span><span class="sub">settlements survive 5,000 random weightings. Compare the agency's, an investor's and a neutral view, and see which assumptions move the list.</span><span class="go">Open the project →</span></div>
+   </a>
+  </div>
+
+  <h3 style="margin-top:40px">More work</h3>
+  <div class="more">
+   <div class="mini"><span class="tag">Energy Data Analytics · Sept 2026</span><h3>Niger electricity access with the Multi-Tier Framework</h3><p class="sub">Only 9.3% of households reached Tier 1 or above. Among grid-connected households, 69.9% faced reliability limits and 61.8% availability limits: being connected isn't the same as having power.</p></div>
+   <div class="mini"><span class="tag">Research · Mar 2025 · IEEE NIGERCON 2024</span><h3>Microgrid efficiency with PV and demand-side management</h3><p class="sub">A PV microgrid with 100–400 V DC–DC conversion, critical-load prioritisation and an ESP32 solar tracker that adjusts 15° an hour.</p></div>
+   <div class="mini"><span class="tag">Research · Nov 2024 · Best Paper, IEEE SYSCON 2025</span><h3>IoT waste management and route optimisation</h3><p class="sub">Connected bins, dashboards and genetic-algorithm routing across 15 locations, with a reported 5% gain in collection efficiency.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="experience">
+ <div class="wrap two">
+  <div>
+   <h2>Experience</h2>
+   <ul class="tl" id="tl"></ul>
+  </div>
+  <div class="edu">
+   <h2>Education</h2>
+   <div><h3>Carnegie Mellon University</h3><p class="sub">M.S. Electrical and Computer Engineering (Energy Systems). Energy Data Analytics; Energy Project Development and Finance; Energy Systems Modelling; Photovoltaic System Engineering; Control of Grid-Connected Machines and Converters.</p></div>
+   <div><h3>Obafemi Awolowo University, Ile-Ife</h3><p class="sub">B.Sc. Electronic and Electrical Engineering. Industrial and Engineering Economics; Electrical Services and Energy Utilization; Electric Power Principles; Modelling and Simulation of Dynamic Systems.</p></div>
+   <h2 style="margin-top:28px" id="skills">Skills</h2>
+   <h3>Energy and finance</h3>
+   <div class="chips"><span>Distributed energy resources</span><span>Solar PV and mini-grids</span><span>Battery storage</span><span>Electricity access (MTF)</span><span>NPV, IRR, LCOE, DSCR</span><span>Excel project-finance models</span><span>Sensitivity and risk analysis</span><span>Electricity Act 2023</span></div>
+   <h3>Data and tools</h3>
+   <div class="chips"><span>Python</span><span>SQL</span><span>GIS: Energy Access Explorer</span><span>MATLAB/Simulink</span><span>Power BI</span><span>HOMER Pro</span><span>ETAP</span><span>Multi-criteria analysis</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="publications">
+ <div class="wrap">
+  <h2>Publications</h2>
+  <ol class="pubs" id="pubs"></ol>
+  <p><a href="https://scholar.google.com/citations?user=ab7qLyoAAAAJ&hl=en">All publications on Google Scholar →</a></p>
+ </div>
+</section>
+
+<section class="band contact" id="contact">
+ <div class="wrap">
+  <h2>Get in touch</h2>
+  <p class="sub">I'm interested in electricity planning, energy access and market development roles, especially in Nigeria.</p>
+  <div class="clist">
+   <a href="mailto:rasheedadarijo004@gmail.com"><b>Email</b><span>rasheedadarijo004@gmail.com</span></a>
+   <a href="https://www.linkedin.com/in/rasheed-adarijo-9423531b2/"><b>LinkedIn</b><span>rasheed-adarijo-9423531b2</span></a>
+   <a href="https://scholar.google.com/citations?user=ab7qLyoAAAAJ&hl=en"><b>Google Scholar</b><span>Publications and citations</span></a>
+   <a href="https://github.com/Senateam"><b>GitHub</b><span>github.com/Senateam</span></a>
+   <a href="https://medium.com/@rasheedadarijo004"><b>Medium</b><span>@rasheedadarijo004</span></a>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap">© 2026 Rasheed Adarijo · Lagos, Nigeria</div></footer>
+
+<script>
+{
+const J=[
+ ['May 2026 – Aug 2026','Instrumentation Engineer','Dangote Petroleum Refinery and Petrochemicals','Calibrated and maintained over 50 instruments across two polypropylene trains, returning about 45 to service.'],
+ ['Apr 2025 – May 2026','EV Charge Station Manager','MocX Smart Technologies, Lagos','Ran over 250 solar MPPT and AC charging units serving over 350 electric vehicles, and coordinated 94 new AC charging points at Sango.'],
+ ['Jul 2024 – Mar 2025','Graduate Teaching Assistant (NYSC)','Obafemi Awolowo University','Taught Computation Structures to 143 students and ran power-laboratory sessions on transformers and motors.'],
+ ['Aug 2023 – Jan 2024','Renewable Energy Systems Engineer','Ecodynamic Sustainability Laboratory, Ibadan','Led a team of about 20 delivering 5 renewable energy projects, including solar trackers and a wind turbine.'],
+ ['Jun 2022 – Dec 2023','Sustainability Research Analyst','Impaakt, Geneva (remote)','Produced over 300 company sustainability assessments covering energy, water and waste.'],
+ ['Jul 2021 – Dec 2021','Electrical Engineering Intern','Egbin Power Plc, Lagos','Maintained 6.6 kV and 11 kV equipment at a 1,320 MW thermal station and helped resynchronise a 220 MW unit after a grid collapse.']];
+document.getElementById('tl').innerHTML=J.map(([w,r,o,d])=>`<li><div class="when">${w}</div><h3>${r}</h3><div>${o}</div><p>${d}</p></li>`).join('');
+const P=[
+ ['Adarijo, R. A., Owolabi, O. S., et al.','Enhancing Microgrid Efficiency: A Synergy of PV Systems and Demand-Side Management.','IEEE NIGERCON, 2024.'],
+ ['Popoola, F. F., Arewa, O. E., and Adarijo, R. A.','Modelling a 5 km² Rural Area with IoT Devices and User Equipment.','World Journal of Advanced Engineering Technology and Sciences, 2025.'],
+ ['Popoola, F. F., Adarijo, R. A., and Ojo, E. O.','The Evolution of Wireless Mobile Communication from Pre-Cellular to 6G.','International Journal of Innovative Science and Research Technology, 2025.'],
+ ['Jubril, A., Adebayo, R., Adarijo, R. A., and Alawode, K.','Conic Solutions of the Economic Dispatch Problem with Valve-Point Loading Effect via Semi-Algebraic Representation.','Manuscript under review.']];
+document.getElementById('pubs').innerHTML=P.map(([a,t,v])=>`<li>${a} “${t}” <span class="v">${v}</span></li>`).join('');
+}
+</script>
+</body>
+</html>

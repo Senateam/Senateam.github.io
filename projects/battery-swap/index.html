@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keke battery-swap calculator</title>
+<meta name="claude:search" content="An interactive project-finance calculator for a battery-as-a-service electric tricycle (Keke) retrofit in Lagos, Nigeria. Drag sliders for swaps per day, interest rate, CAPEX overrun and swap fee to see project IRR, equity IRR, NPV and debt service coverage update live. Yellow and black design with DSCR bars, a ten-year cash-flow chart, sensitivity bars and the model's assumptions. Also a feasibility model, sensitivity sandbox or financial model explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--y:#ffc61a;--yk:#1a1400;
+--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1efe8);--mute:light-dark(#5b5b57,#aaa79e);
+--line:light-dark(#e4e2dc,#2c2b28);--panel:light-dark(#f6f5f1,#1b1b1a);
+--red:#e0301e;--ok:light-dark(#0b6b3a,#5fd18f);--bar:light-dark(#141414,#f1efe8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Outfit,Inter,system-ui,sans-serif}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--y);color:var(--yk)}
+.hero .lede{font-size:17px;max-width:60ch}
+.by{font-size:14px;margin-top:4px;opacity:.85}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:22px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.controls{background:#fff;color:#141414;border-radius:14px;padding:20px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.ctl{margin-bottom:18px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.ctl output{font-family:Outfit,sans-serif;font-weight:700;font-size:18px;white-space:nowrap}
+.ctl small{display:block;color:#5b5b57;font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:#141414;margin:2px 0 0}
+input[type=range]:focus-visible{outline:3px solid #141414;outline-offset:2px;border-radius:6px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #141414;background:#fff;color:#141414;cursor:pointer}
+button[aria-pressed=true]{background:#141414;color:#ffc61a}
+button:focus-visible{outline:3px solid #141414;outline-offset:2px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{background:#141414;color:#fff;border-radius:14px;padding:16px 18px}
+.kpi .k{font-size:14px;color:#d9d6cc}
+.kpi .num{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.05;margin:4px 0 2px}
+.kpi .s{font-size:14px;color:#d9d6cc}
+.kpi.bad .num{color:#ff7a66}.kpi.good .num{color:#ffc61a}
+.verdict{grid-column:1/-1;background:#fff;color:#141414;border-radius:14px;padding:14px 18px;font-weight:600;border-left:8px solid #141414}
+.verdict.bad{border-left-color:var(--red)}
+.chart{background:#141414;border-radius:14px;padding:16px 18px;color:#fff;grid-column:1/-1}
+.chart .k{font-size:14px;color:#d9d6cc;margin-bottom:8px}
+.dscr .row{display:grid;grid-template-columns:4em minmax(0,1fr) 3.6em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.dscr .yr{color:#d9d6cc}
+.dscr .tr{position:relative;height:22px}
+.dscr .b{height:100%;border-radius:4px;background:#ffc61a;transition:width .25s}
+.dscr .b.bad{background:var(--red)}
+.dscr .v{font:700 15px Outfit,sans-serif;text-align:right}
+.dscr .m{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed #fff}
+.dscr .m.lc{border-left-color:#8f8b80}
+.dscr .ax{display:grid;grid-template-columns:4em minmax(0,1fr) 3.6em;gap:10px;font-size:13px;color:#d9d6cc}
+.dscr .ax div{position:relative;height:18px}
+.dscr .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+section h2+p{color:var(--mute)}
+.cf{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;height:240px;margin-top:16px;position:relative}
+.cf .col{position:relative;height:100%}
+.cf .b{position:absolute;left:0;right:0;border-radius:4px;background:var(--bar)}
+.cf .b.neg{background:var(--red)}
+.cf .lab{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
+.cf .val{position:absolute;left:-6px;right:-6px;text-align:center;font:600 12px Outfit,sans-serif;white-space:nowrap}
+.zero{position:absolute;left:0;right:0;border-top:1px solid var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.sens .row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;align-items:center;margin:14px 0}
+.sens .name{font-weight:600;font-size:15px}.sens .name small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.track{position:relative;height:34px;background:var(--panel);border-radius:6px}
+.track .rng{position:absolute;top:6px;bottom:6px;background:var(--y);border-radius:4px}
+.track .one{position:absolute;top:0;bottom:0;border-left:2px dashed var(--red)}
+.track .t{position:absolute;top:8px;font:600 13px Outfit,sans-serif;color:#1a1400;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:calc(9.5em + 10px)}
+.stack-bar{display:flex;height:46px;border-radius:8px;overflow:hidden;margin:10px 0}
+.stack-bar div{display:flex;align-items:center;justify-content:center;font:700 14px Outfit,sans-serif;color:#141414;white-space:nowrap;overflow:hidden}
+.finl{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;font-weight:600}
+.finl span{display:inline-block;width:14px;height:14px;border:1px solid var(--ink);border-radius:3px;margin-right:6px;vertical-align:-2px}
+.cx .row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.cx .bar{height:18px;background:var(--y);border-radius:4px}
+.cx .amt{text-align:right;font-family:Outfit,sans-serif;font-weight:600}
+@media(max-width:520px){.cx .row{grid-template-columns:minmax(0,1fr) 5.5em}.cx .bar{grid-column:1/-1;order:3}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-family:Outfit,sans-serif;font-weight:600;white-space:nowrap}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.notes li{margin-bottom:8px;max-width:75ch}
+.foot{background:#141414;color:#d9d6cc;font-size:14px}
+.foot a{color:#ffc61a}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>Can a battery-swap Keke fleet pay its debts?</h1>
+  <p class="lede">A live version of my project-finance model for converting 100 petrol Keke NAPEP tricycles in Lagos to electric, with batteries swapped at one solar-plus-grid station. Move the sliders to test the risks the appraisal found mattered.</p>
+  <p class="by">Rasheed Adarijo · Battery-as-a-Service final feasibility model, Energy Project Development and Finance, Carnegie Mellon University</p>
+
+  <div class="grid">
+   <div class="controls" role="group" aria-label="Model inputs">
+    <div class="ctl">
+     <label for="sw">Fleet swaps per day <output id="swO" for="sw"></output></label>
+     <input type="range" id="sw" min="80" max="220" step="1" value="200">
+     <small>Design capacity is 200 a day (2 per vehicle on average)</small>
+    </div>
+    <div class="ctl">
+     <label for="rate">Debt interest rate <output id="rateO" for="rate"></output></label>
+     <input type="range" id="rate" min="10" max="35" step="0.5" value="18">
+     <small>5-year loan, equal annual payments</small>
+    </div>
+    <div class="ctl">
+     <label for="ov">CAPEX overrun <output id="ovO" for="ov"></output></label>
+     <input type="range" id="ov" min="0" max="30" step="0.5" value="0">
+     <small>About 85% of CAPEX is import-linked, so Naira weakness shows up here; the grant stays fixed in Naira</small>
+    </div>
+    <div class="ctl">
+     <label for="fee">Swap fee, Year 1 <output id="feeO" for="fee"></output></label>
+     <input type="range" id="fee" min="1500" max="2800" step="10" value="2150">
+     <small>Escalates 16% a year, with a fixed ₦15,000 monthly lease per vehicle</small>
+    </div>
+    <div class="presets" id="presets"></div>
+   </div>
+
+   <div class="out" aria-live="polite">
+    <div class="kpi" id="kEq"><div class="k">Equity IRR</div><div class="num" id="eq"></div><div class="s" id="eqS"></div></div>
+    <div class="kpi" id="kDs"><div class="k">Minimum DSCR, years 1 to 5</div><div class="num" id="ds"></div><div class="s" id="dsS"></div></div>
+    <div class="kpi"><div class="k">Project IRR</div><div class="num" id="pi"></div><div class="s">Return on debt plus equity</div></div>
+    <div class="kpi"><div class="k">Project NPV</div><div class="num" id="npv"></div><div class="s" id="npvS"></div></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="chart">
+     <div class="k">Debt service coverage by year (cash available ÷ debt payment). White line: 1.00x, enough to pay. Grey line: 1.30x, what lenders usually want.</div>
+     <div class="dscr" id="dscr"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2 id="cfH">Equity cash flow over ten years</h2>
+  <p id="cfP">Cash left for shareholders after operating costs, tax and debt payments, in ₦ million. The dip is the battery pool being replaced.</p>
+  <div class="cf" id="cf"></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap two">
+  <div class="sens">
+   <h2>Demand matters more than financing</h2>
+   <p>Each bar shows the range of minimum DSCR as one input moves across its tested range, holding the others at base case. The dashed line is 1.00x, below which debt can't be paid.</p>
+   <div id="sens"></div>
+   <div class="axis"><span>0.5x</span><span>1.0x</span><span>1.5x</span></div>
+  </div>
+  <div>
+   <h2>Where the ₦249.7 million goes</h2>
+   <p id="capP">Built bottom-up from physical quantities, plus a 10% contingency.</p>
+   <div class="cx" id="cx"></div>
+   <h3 style="margin-top:22px">How it's paid for</h3>
+   <div class="stack-bar" id="fin"></div>
+   <ul class="finl" id="finL"></ul>
+   <p style="font-size:14px;color:var(--mute)">The grant is non-repayable and treated as zero-cost capital. Debt and equity split the rest 60:40.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Fixed assumptions</h2>
+   <p>Everything not on a slider stays at the base case.</p>
+   <div class="scroll"><table>
+    <thead><tr><th>Assumption</th><th>Value</th></tr></thead>
+    <tbody id="as"></tbody>
+   </table></div>
+  </div>
+  <div>
+   <h2>How the model works</h2>
+   <ul class="notes">
+    <li>Ten-year horizon in nominal Naira, with annual end-of-year cash flows. Revenue and operating costs escalate 16% a year.</li>
+    <li>Swaps per day is a fleet-wide average. Under-use doesn't shrink the solar array or battery pool, because they are already built.</li>
+    <li>Energy cost scales with swaps: 65% grid at the EKEDC Band A tariff, 5% diesel, and 30% from the 128 kWp solar array.</li>
+    <li>Debt is repaid in equal annual payments over five years. DSCR is cash flow after tax divided by that payment.</li>
+    <li>The battery pool is replaced when its cycles run out: cycle life × 150 batteries ÷ annual swaps. At 200 swaps a day, that is Year 6, just after the loan ends.</li>
+    <li>NPV discounts project cash flow at a blended WACC, with the grant at zero cost, after-tax debt and a 30% cost of equity.</li>
+    <li>At the base case, this page reproduces the spreadsheet exactly: 23.8% project IRR, 29.9% equity IRR, ₦64.8 million NPV and 1.22x minimum DSCR.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<footer class="band foot">
+ <div class="wrap">
+  <p>Built from my final feasibility model for the course Energy Project Development and Finance. This is a coursework model with classroom assumptions, not investment advice. The recommended next step is a utilisation pilot, because demand, not financing, decides the outcome.</p>
+  <p>Rasheed Adarijo · <a href="../../">Portfolio home</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const M=1e6;
+const B={veh:100,V:96,Ah:80,designSw:2,days:300,ratio:1.5,cycles:2500,solarSh:.3,gridSh:.65,dieselSh:.05,psh:4.5,pr:.8,
+kit:600000,batt:400000,pvCost:500000,gridGen:15e6,civil:20e6,soft:8e6,cont:.1,tariff:209.5,diesel:450,staff:6,staffCost:150000,maint:.03,other:6e6,esc:.16,
+lease:15000,fee:2150,grant:.1,debtSh:.6,rate:.18,tenor:5,tax:.3,dep:10,horizon:10,target:.3,overrun:0,sw:2};
+const npvf=(r,cf)=>cf.reduce((s,c,t)=>s+c/(1+r)**t,0);
+function irr(cf){let lo=-.99,hi=5;const f=r=>npvf(r,cf);if(f(lo)*f(hi)>0)return null;for(let i=0;i<120;i++){const m=(lo+hi)/2;if(f(lo)*f(m)<=0)hi=m;else lo=m}return(lo+hi)/2}
+const pmt=(r,n,pv)=>r===0?pv/n:pv*r/(1-(1+r)**-n);
+const xr=x=>Math.sign(x)*Math.round(Math.abs(x));
+function run(o){
+ const p={...B,...o};
+ const kwh=p.V*p.Ah/1000,nb=Math.round(p.veh*p.ratio),kwp=p.veh*p.designSw*kwh*p.solarSh/(p.psh*p.pr);
+ const c={kits:p.veh*p.kit/M,batt:nb*p.batt/M,pv:kwp*p.pvCost/M,gg:p.gridGen/M,civil:p.civil/M,soft:p.soft/M};
+ const sub=c.kits+c.batt+c.pv+c.gg+c.civil+c.soft,base=sub*(1+p.cont),grant=base*p.grant;
+ const capex=base*(1+p.overrun),debt=(capex-grant)*p.debtSh,equity=(capex-grant)-debt,ds=pmt(p.rate,p.tenor,debt),dep=capex/p.dep;
+ const swaps=p.veh*p.sw*p.days,replYr=swaps>0?xr(p.cycles*nb/swaps):0;
+ const un=[-capex+grant],eq=[-equity],Y=[];let bal=debt;
+ for(let t=1;t<=p.horizon;t++){
+  const e=(1+p.esc)**(t-1);
+  const rev=(swaps*p.fee/M+p.veh*p.lease*12/M)*e;
+  const opex=(p.veh*p.sw*kwh*p.days*(p.gridSh*p.tariff+p.dieselSh*p.diesel)/M+p.staff*p.staffCost*12/M+(c.pv+c.gg+c.civil)*p.maint+p.other/M)*e;
+  const ebitda=rev-opex,ebit=ebitda-dep,i=t<=p.tenor?bal*p.rate:0,dsv=t<=p.tenor?ds:0,pr=dsv-i;bal-=pr;
+  const ltax=Math.max(0,ebit-i)*p.tax,utax=Math.max(0,ebit)*p.tax,repl=t===replYr?c.batt*e:0;
+  const cfads=ebitda-ltax-repl;
+  un.push(ebitda-utax-repl);eq.push(cfads-i-pr);Y.push({t,dscr:dsv?cfads/dsv:null,repl});
+ }
+ const wacc=(debt/capex)*p.rate*(1-p.tax)+(equity/capex)*p.target;
+ return{c,base,capex,grant,debt,equity,kwp,nb,wacc,replYr,un,eq,Y,pIRR:irr(un),eIRR:irr(eq),npv:npvf(wacc,[0,...un.slice(1)])+un[0],minD:Math.min(...Y.filter(y=>y.dscr!==null).map(y=>y.dscr))};
+}
+function breakEven(o){for(let n=50;n<=250;n++)if(run({...o,sw:n/100}).minD>=1)return n;return null}
+
+const $=id=>document.getElementById(id);
+const pct=x=>x===null?'n/a':(x*100).toFixed(1)+'%';
+const ngn=x=>(x<0?'−':'')+'₦'+Math.abs(x).toFixed(1)+'M';
+const els={sw:$('sw'),rate:$('rate'),ov:$('ov'),fee:$('fee')};
+const PRESETS=[
+ {n:'Base case',v:{sw:200,rate:18,ov:0,fee:2150}},
+ {n:'Low demand',v:{sw:100,rate:18,ov:0,fee:2150}},
+ {n:'Break-even demand',v:{sw:161,rate:18,ov:0,fee:2150}},
+ {n:'Rate shock',v:{sw:200,rate:30,ov:0,fee:2150}},
+ {n:'Naira shock',v:{sw:200,rate:18,ov:17,fee:2150}}];
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
+
+function inputs(){return{sw:+els.sw.value/100,rate:+els.rate.value/100,overrun:+els.ov.value/100,fee:+els.fee.value}}
+
+function draw(){
+ const o=inputs(),r=run(o);
+ $('swO').textContent=els.sw.value+' a day';
+ $('rateO').textContent=(+els.rate.value).toFixed(1)+'%';
+ $('ovO').textContent='+'+(+els.ov.value).toFixed(1)+'%';
+ $('feeO').textContent='₦'+(+els.fee.value).toLocaleString('en-NG');
+ $('eq').textContent=pct(r.eIRR);
+ $('eqS').textContent='Target 30%';
+ $('kEq').className='kpi '+(r.eIRR!==null&&r.eIRR>=.3?'good':r.eIRR===null||r.eIRR<.2?'bad':'');
+ $('ds').textContent=r.minD.toFixed(2)+'x';
+ $('dsS').textContent=r.minD<1?'Below 1.00x: debt can’t be paid':r.minD<1.3?'Covers debt, below the 1.30x lenders like':'Comfortable for lenders';
+ $('kDs').className='kpi '+(r.minD<1?'bad':r.minD>=1.3?'good':'');
+ $('pi').textContent=pct(r.pIRR);
+ $('npv').textContent=ngn(r.npv);
+ $('npvS').textContent='At a '+(r.wacc*100).toFixed(1)+'% WACC';
+ const be=breakEven({rate:o.rate,overrun:o.overrun,fee:o.fee});
+ const v=$('verdict');
+ v.className='verdict'+(r.minD<1?' bad':'');
+ v.textContent=(r.minD<1?'Debt service fails. ':'Debt is covered. ')+(be===null?'No demand level up to 250 swaps a day covers the debt at these terms.':'At these terms the fleet needs at least '+be+' swaps a day to pay its debt.');
+ const D=r.Y.filter(y=>y.dscr!==null),max=Math.max(2,...D.map(y=>y.dscr))*1.05,w=x=>Math.max(0,x)/max*100;
+ $('dscr').innerHTML=D.map(y=>`<div class="row"><span class="yr">Year ${y.t}</span><div class="tr"><div class="b${y.dscr<1?' bad':''}" style="width:${w(y.dscr)}%"></div><div class="m" style="left:${w(1)}%"></div><div class="m lc" style="left:${w(1.3)}%"></div></div><span class="v">${y.dscr.toFixed(2)}x</span></div>`).join('');
+ const eq=r.eq,hi=Math.max(...eq,0),lo=Math.min(...eq,0),span=hi-lo||1,top=24,bot=22,h=100;
+ const z=hi/span;
+ $('cf').innerHTML=`<div class="zero" style="top:calc(${top}px + (100% - ${top+bot}px)*${z})"></div>`+eq.map((x,t)=>{
+  const ht=Math.abs(x)/span, y0=x>=0?z-ht:z;
+  return `<div class="col"><div class="b${x<0?' neg':''}" style="top:calc(${top}px + (100% - ${top+bot}px)*${y0});height:calc((100% - ${top+bot}px)*${ht})"></div>
+  <div class="val" style="top:calc(${top}px + (100% - ${top+bot}px)*${z} ${x>=0?'- '+'18px - (100% - '+(top+bot)+'px)*'+ht:'- 18px'})">${Math.round(x)}</div>
+  <div class="lab" style="bottom:0">${t===0?'Yr 0':t}</div></div>`}).join('');
+ $('cfP').textContent='Cash left for shareholders after operating costs, tax and debt payments, in ₦ million. '+(r.replYr>=1&&r.replYr<=10?'The dip in Year '+r.replYr+' is the battery pool being replaced.':'At this usage the batteries outlast the ten-year horizon.');
+ document.querySelectorAll('#presets button').forEach(b=>{const p=PRESETS[b.dataset.i].v;b.setAttribute('aria-pressed',String(+els.sw.value===p.sw&&+els.rate.value===p.rate&&+els.ov.value===p.ov&&+els.fee.value===p.fee))});
+}
+
+function sens(){
+ const S=[
+  {n:'Demand',d:'100 to 200 swaps a day',a:run({sw:1}).minD,b:run({sw:2}).minD},
+  {n:'Interest rate',d:'18% to 30%',a:run({rate:.30}).minD,b:run({rate:.18}).minD},
+  {n:'CAPEX overrun',d:'0% to +17%',a:run({overrun:.17}).minD,b:run({}).minD}];
+ const L=.5,H=1.5,x=v=>(v-L)/(H-L)*100;
+ $('sens').innerHTML=S.map(s=>`<div class="row"><div class="name">${s.n}<small>${s.d}</small></div>
+  <div class="track"><div class="rng" style="left:${x(s.a)}%;width:${x(s.b)-x(s.a)}%"></div><div class="one" style="left:${x(1)}%"></div>
+  <span class="t" style="left:calc(${x(s.a)}% + 4px)">${s.a.toFixed(2)}x</span></div></div>`).join('');
+}
+
+function capex(){
+ const r=run({}),c=r.c;
+ const rows=[['Solar PV array, '+Math.round(r.kwp)+' kWp',c.pv],['Retrofit kits, 100 vehicles',c.kits],['Battery pool, '+r.nb+' LiFePO4 packs',c.batt],['Swap station civil works and racks',c.civil],['Grid connection and backup generator',c.gg],['Contingency, 10%',r.base-(c.pv+c.kits+c.batt+c.civil+c.gg+c.soft)],['Battery management, GPS and software',c.soft]];
+ const mx=Math.max(...rows.map(x=>x[1]));
+ $('cx').innerHTML=rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar" style="width:${v/mx*100}%"></div><span class="amt">₦${v.toFixed(1)}M</span></div>`).join('');
+ const f=[['Grant',r.grant,'#ffffff'],['Debt',r.debt,'#ffc61a'],['Equity',r.equity,'#c9c5b8']];
+ $('fin').innerHTML=f.map(([n,v,col])=>`<div style="flex:${v};background:${col};border:1px solid #141414">${v/r.base>.2?n:''}</div>`).join('');
+ $('finL').innerHTML=f.map(([n,v,col])=>`<li><span style="background:${col}"></span>${n} ${(v/r.base*100).toFixed(0)}%, ₦${v.toFixed(1)}M</li>`).join('');
+ const A=[['Vehicles converted','100 Keke NAPEP tricycles'],['Battery','96 V, 80 Ah LiFePO4 (7.68 kWh), 2,500 cycles'],['Operating days','300 a year'],['Energy mix','30% solar, 65% grid, 5% diesel'],['Grid tariff','₦209.50/kWh (EKEDC Band A)'],['Diesel generation cost','₦450/kWh'],['Staff','6 at ₦150,000 a month'],['Maintenance','3% a year of solar, grid and station CAPEX'],['Other operating costs','₦6 million in Year 1'],['Monthly lease fee','₦15,000 per vehicle'],['Escalation','16% a year'],['Corporate tax','30%'],['Depreciation','Straight line over 10 years'],['Target equity return','30%']];
+ $('as').innerHTML=A.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+}
+
+Object.values(els).forEach(e=>e.addEventListener('input',draw));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[b.dataset.i].v;els.sw.value=p.sw;els.rate.value=p.rate;els.ov.value=p.ov;els.fee.value=p.fee;draw()});
+sens();capex();draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

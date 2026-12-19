@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REA farm power screen</title>
+<meta name="claude:search" content="A project page on screening 2,795 Nigerian settlements for agricultural productive use of energy, such as crop milling, drying and cold storage. It shows how a benefit–cost multi-criteria screen narrows the list to a robust core, lets you compare three stakeholder lenses, and charts how each assumption changes the shortlist. Also a multi-criteria analysis case study, mini-grid site screening or sensitivity analysis showcase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101411);--ink:light-dark(#14201a,#edf1ee);--mute:light-dark(#56635b,#a2ada6);
+--line:light-dark(#e1e6e2,#27302a);--panel:light-dark(#f2f5f2,#18201b);
+--g:#1d4a33;--gy:#f2c14e;--acc:light-dark(#1d6b45,#7fd3a4);--red:#c8371e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,Inter,system-ui,sans-serif}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sub{color:var(--mute)}
+.hero{background:var(--g);color:#f3f6f2}
+.hero .sub,.hero .by{color:#c4d3c8}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:17px}
+.by{font-size:14px}
+.fun .row{display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 12px}
+.fun .lab{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:4px}
+.fun .lab b{font:800 clamp(22px,2.6vw,30px) Archivo,sans-serif;color:#fff}
+.fun .bar{height:26px;border-radius:4px;background:var(--gy)}
+.fun .row:not(:first-child) .bar{background:#f2c14ecc}
+.fun small{font-size:13px;color:#c4d3c8}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.lens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.lens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{border-top:3px solid var(--ink);padding-top:8px}
+.fig .num{font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.05}
+.fig span{font-size:14px;color:var(--mute)}
+.why{background:var(--panel);border-radius:10px;padding:14px 16px;margin-top:16px}
+.ov{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.ov .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.ov .t{height:18px;background:var(--line);border-radius:3px;position:relative}
+.ov .t div{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:3px}
+.ov .v{font:700 16px Archivo,sans-serif;text-align:right}
+.at .r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.at .t{height:20px;background:var(--panel);border-radius:3px;position:relative}
+.at .t div{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--acc)}
+.at .t div.lo{background:var(--red)}
+.at .t div.md{background:var(--gy)}
+.at .v{font:700 15px Archivo,sans-serif;text-align:right}
+.at .grp{font-size:13px;color:var(--mute);margin:14px 0 2px;font-weight:600}
+@media(max-width:560px){.at .r,.ov .r{grid-template-columns:minmax(0,1fr) 3em}.at .t,.ov .t{grid-column:1/-1;order:3}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.n{font-family:Archivo,sans-serif;font-weight:600}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;margin-bottom:14px}
+.steps li::before{content:counter(s);font:800 18px Archivo,sans-serif;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff}
+.notes li{margin-bottom:8px;max-width:75ch}
+.foot{background:var(--g);color:#c4d3c8;font-size:14px}
+.foot a{color:var(--gy)}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap grid">
+  <div>
+   <h1>Where should Nigeria's Rural Electrification Agency look first for farm power?</h1>
+   <p class="lede">The agency holds data on 2,795 settlements and must choose where field teams go first to find productive uses of energy, such as crop milling, drying and cold storage. I built a transparent benefit–cost screen, tested every assumption behind it, and narrowed the list to a small core that holds up.</p>
+   <p class="by">Rasheed Adarijo · Final project, Energy Data Analytics, Carnegie Mellon University · Data partner: Rural Electrification Agency of Nigeria (REA) · December 2026</p>
+  </div>
+  <div class="fun" aria-label="How the list narrows">
+   <div class="row"><div class="lab"><span>Settlements in REA's workbook</span><b>2,795</b></div><div class="bar" style="width:100%"></div></div>
+   <div class="row"><div class="lab"><span>Within REA's delivered scale, 100–600 kWp</span><b>812</b></div><div class="bar" style="width:86%"></div><small>The size of the agency's three Korean Energy Project mini-grids</small></div>
+   <div class="row"><div class="lab"><span>Neutral-lens top 20</span><b>20</b></div><div class="bar" style="width:43%"></div></div>
+   <div class="row"><div class="lab"><span>Robust core, top 20 in at least half of 5,000 weightings</span><b>8</b></div><div class="bar" style="width:32%"></div></div>
+   <div class="row"><div class="lab"><span>Tier 1 site, passing 17 of 20 assumption checks</span><b>1</b></div><div class="bar" style="width:8%"></div></div>
+   <small>Bar lengths are on a log scale.</small>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Whose goal decides the list</h2>
+   <p class="sub">Demand is a benefit to REA (more productive use served) but a cost to a private investor (more capital to raise). Using the same data and weights, flipping that one choice changes the shortlist completely. Pick a lens.</p>
+   <div class="tabs" id="tabs"></div>
+   <div class="lens" id="lens"></div>
+   <div class="why" id="why"></div>
+  </div>
+  <div>
+   <h3>Settlements shared between top-20 lists</h3>
+   <div class="ov">
+    <div class="r"><span>REA and investor</span><div class="t"><div style="width:0%"></div></div><span class="v">0</span></div>
+    <div class="r"><span>Neutral and investor</span><div class="t"><div style="width:15%"></div></div><span class="v">3</span></div>
+    <div class="r"><span>Neutral and REA</span><div class="t"><div style="width:10%"></div></div><span class="v">2</span></div>
+   </div>
+   <p class="sub" style="margin-top:14px">Rank correlation between the REA and investor scores is only 0.12. The neutral lens leaves demand out of the score, uses it only to set eligibility, and leaves actual productive demand to be measured in the field.</p>
+   <h3 style="margin-top:22px">What all three lists share</h3>
+   <ul class="notes">
+    <li>Crop values well above the eligible median of $792 per hectare.</li>
+    <li>Distances of about 11 to 17 km to a regional hub, with no hub towns.</li>
+    <li>Almost all come from one settlement type: connected, high-value farming centres.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap two">
+  <div class="at">
+   <h2>Which assumptions move the shortlist</h2>
+   <p class="sub">Each bar changes one assumption, re-runs the whole score, and counts how many of the neutral top 20 survive. Cleaning choices barely matter; analytical choices matter a lot.</p>
+   <div id="at"></div>
+  </div>
+  <div>
+   <h2>What the data could and couldn't say</h2>
+   <ul class="notes">
+    <li><b>Demand is settlement size.</b> Modelled demand ranks with building count at ρ = 0.97, so it measures size, not actual productive load.</li>
+    <li><b>Productivity is banded yield.</b> The five productivity categories are exact bands of crop yield (ρ = 0.956), and crop value per hectare already contains yield. So I used one indicator, LGA crop value per hectare, to avoid counting yield twice.</li>
+    <li><b>The PV field's units were unlabelled.</b> Read as annual yield, it equals 3.38–4.81 kWh per kWp per day, which is physically plausible. Daily or monthly readings are impossible. REA still needs to confirm this.</li>
+    <li><b>Access signals are weak.</b> 2,499 settlements are 0 km from the grid and median nightlight coverage is 100%, so grid distance can't show whether supply is reliable enough for milling.</li>
+    <li><b>Security changes everything.</b> 92.7% of eligible settlements are rated high risk. With recorded incidents at 20% of the weight, only 1 core site stays in the top 20.</li>
+   </ul>
+   <h3 style="margin-top:20px">Cleaning: flag, don't delete</h3>
+   <p class="sub">All 2,795 records were kept. Eight logged rules flagged duplicate names (126 records), coded or placeholder names (283), conflicting LGA farm values (251) and missing wealth data (15), and each flag was then tested as an assumption.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Four kinds of settlement</h2>
+   <p class="sub">K-means on six standardised features gives four overlapping types (silhouette 0.337, stability 0.988). They describe the data and choose the field sample; they don't enter the score.</p>
+   <div class="scroll"><table>
+    <thead><tr><th>Type</th><th class="n">Settlements</th><th class="n">In band</th><th class="n">Crop $/ha</th><th class="n">Hub km</th></tr></thead>
+    <tbody>
+     <tr><td>Remote, lower-value farming</td><td class="n">1,346</td><td class="n">281</td><td class="n">476</td><td class="n">67</td></tr>
+     <tr><td>Connected, high-value farming centres</td><td class="n">1,080</td><td class="n">437</td><td class="n">941</td><td class="n">27</td></tr>
+     <tr><td>Low-light, high-value farming</td><td class="n">235</td><td class="n">69</td><td class="n">915</td><td class="n">33</td></tr>
+     <tr><td>Grid-distant settlements</td><td class="n">134</td><td class="n">25</td><td class="n">639</td><td class="n">57</td></tr>
+    </tbody>
+   </table></div>
+   <p class="sub" style="margin-top:12px">Medians by type. The three shortlists draw 16, 20 and 19 of their top 20s from connected farming centres, so the field visits should also sample one settlement of each other type.</p>
+   <h3 style="margin-top:22px">Access need and farm opportunity point to different places</h3>
+   <p class="sub">Only 28 settlements combine top-quartile demand with weak access, and none reaches any lens's top 20. They belong on a separate access track.</p>
+  </div>
+  <div>
+   <h2>Budget, not candidates, is the limit</h2>
+   <p class="sub">At REA's own delivered cost from the Korean Energy Project, US$12.4 million for 1.0 MWp and 1,770 connections, one programme of that size funds very few sites.</p>
+   <div class="lens" style="margin:12px 0 6px">
+    <div class="fig"><div class="num">$2.24M</div><span>median neutral-list site, capacity basis</span></div>
+    <div class="fig"><div class="num">1–3</div><span>neutral-list sites per US$12.4M grant</span></div>
+    <div class="fig"><div class="num">$17.7M+</div><span>to build all 8 core sites</span></div>
+   </div>
+   <p class="sub">The capacity basis understates cost, because indicative kWp excludes storage and losses. The connection basis overstates it, because it carries the Korean Energy Project's larger realised sizing. The two bracket the real figure.</p>
+   <h3 style="margin-top:22px">Recommendations to REA</h3>
+   <ol class="steps">
+    <li><span><b>Confirm the data first.</b> Ask the workbook's authors for the PV field's units, how demand was modelled, and who the coded names refer to.</span></li>
+    <li><span><b>Make security a gate.</b> Assess the 8 core sites in order of recorded incidents before any visit.</span></li>
+    <li><span><b>Visit in tiers.</b> Start with the tier 1 site, check for mills, dryers and cold storage, and visit one settlement of each under-represented type.</span></li>
+    <li><span><b>Choose the goal, then the lens.</b> Use the REA list only for productive use served, and the investor list only for attracting private developers.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<footer class="band foot">
+ <div class="wrap">
+  <p>The screen shows where to look first; it can't show that any mini-grid would be used productively, paid for or profitable. That is what field checks must establish. REA's workbook is not public, so this page shows only aggregate results and no settlement-level data.</p>
+  <p>Rasheed Adarijo · <a href="../../">Portfolio home</a> · <a href="../uganda-clinic-solar/">Uganda clinic solar explorer</a> · <a href="../battery-swap/">Keke battery-swap calculator</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const L=[
+ {n:'Neutral',k:[['180 kWp','median system size'],['$1,318','median crop value per ha'],['11.1 km','median distance to hub'],['8 / 13','states / LGAs'],['8','sites in robust core'],['3 / 1','sites per US$12.4M (capacity / connection basis)']],
+  w:'Agriculture and the cost-effectiveness index weigh half each; demand only sets eligibility. This is the main result: it doesn’t need REA to settle how demand should count. 9 of its 20 sites are in one state, because farm data are recorded per LGA.'},
+ {n:'REA',k:[['498 kWp','median system size'],['$1,121','median crop value per ha'],['14.5 km','median distance to hub'],['12 / 17','states / LGAs'],['7','sites in robust core'],['1 / 0','sites per US$12.4M (capacity / connection basis)']],
+  w:'Demand counts as a benefit, so the list favours the largest systems REA builds. Removing demand keeps only 2 of its 20, so demand drives this list.'},
+ {n:'Investor',k:[['113 kWp','median system size'],['$1,203','median crop value per ha'],['17.2 km','median distance to hub'],['10 / 17','states / LGAs'],['8','sites in robust core'],['9 / 2','sites per US$12.4M (capacity / connection basis)']],
+  w:'Demand counts as capital to raise, so the list favours the smallest systems. Without the 100–600 kWp band it drifts to 10 kWp hamlets; the REA lens drifts to cities.'}];
+let cur=0;
+$('tabs').innerHTML=L.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${l.n} lens</button>`).join('');
+function lens(){const l=L[cur];
+ $('lens').innerHTML=l.k.map(([a,b])=>`<div class="fig"><div class="num">${a}</div><span>${b}</span></div>`).join('');
+ $('why').textContent=l.w;
+ document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===cur)));}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;lens()}});
+lens();
+
+const A=[
+ ['Barely matters',[['Harmonised LGA farm values',19],['Exclude coded or placeholder names',18],['PV yield 20% lower',18],['Geometric instead of arithmetic mean',17],['PV yield 25% higher',17],['Scale band widened to 100–1,000 kWp',17],['At most 2 settlements per LGA',17]]],
+ ['Moderate',[['Scale band widened to 50–2,000 kWp',15],['Crop value split into yield and price',15],['Min-max or z-score instead of percentile ranks',10.5,'10–11']]],
+ ['Changes the list',[['No scale band',9],['State-level crop value',9],['Recorded incidents added to the cost index',6],['Crop yield only',5],['Drop hub distance from the cost index',4],['Exclude settlements rated high security risk',0]]]];
+$('at').innerHTML=A.map(([g,rows])=>`<div class="grp">${g}</div>`+rows.map(([n,v,s])=>`<div class="r"><span>${n}</span><div class="t"><div class="${v<10?'lo':v<16?'md':''}" style="width:${v/20*100}%"></div></div><span class="v">${s||v}/20</span></div>`).join('')).join('');
+}
+</script>
+</body>
+</html>

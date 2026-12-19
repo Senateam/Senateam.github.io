@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uganda clinic solar explorer</title>
+<meta name="claude:search" content="An interactive GIS explorer of where US$1 million of solar-plus-battery systems should go among health facilities in Uganda. It shows a 1 km map of Energy Access Potential, lets you switch district rankings between three Energy Access Explorer indices, plots need against distance to planned power lines, and compares cost scenarios. Also a geospatial planning case study, electrification prioritisation map or energy access dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15181c,#eef0f2);--mute:light-dark(#5a6068,#a3a9b1);
+--line:light-dark(#e3e5e8,#2a2e33);--panel:light-dark(#f3f4f5,#1a1d20);
+--acc:light-dark(#1f5fbf,#6ea8ff);--warm:#c8371e;--dk:#15181c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,Inter,system-ui,sans-serif}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sub{color:var(--mute)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:17px}
+.by{font-size:14px;color:var(--mute)}
+figure{margin:0}
+.map{position:relative}
+.map img{width:100%;height:auto;display:block;image-rendering:auto}
+.scale{display:flex;gap:2px;margin-top:10px;font-size:13px}
+.scale div{flex:1;text-align:center;padding-top:16px;position:relative;color:var(--mute)}
+.scale div::before{content:"";position:absolute;top:0;left:0;right:0;height:12px;background:var(--c);border-radius:2px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px;margin-top:22px}
+.fig{border-top:3px solid var(--ink);padding-top:8px}
+.fig .num{font-size:clamp(26px,2.6vw,34px);font-weight:800;line-height:1.05}
+.fig span{font-size:14px;color:var(--mute)}
+.dark{background:var(--dk);color:#eef0f2}
+.dark .sub,.dark .by{color:#a3a9b1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#eef0f2;color:#15181c;border-color:#eef0f2}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rank .row{display:grid;grid-template-columns:2em minmax(0,9em) minmax(0,1fr) 8.5em;gap:10px;align-items:center;margin:5px 0;font-size:15px}
+.rank .no{color:#a3a9b1;font-family:Archivo,sans-serif;text-align:right}
+.rank .bar{height:20px;border-radius:3px;background:#5a6068}
+.rank .row.f .bar{background:#6ea8ff}.rank .row.f .nm{font-weight:700;color:#fff}
+.rank .row.x .bar{background:#f08a24}
+.rank .oth{font-size:13px;color:#a3a9b1;white-space:nowrap}
+@media(max-width:560px){.rank .row{grid-template-columns:2em minmax(0,1fr) 7.5em}.rank .bar{grid-column:2/-1;order:4}}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#c9cdd2;margin-top:12px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+#sc{width:100%;height:380px;display:block}
+#sc text{font:13px Inter,sans-serif;fill:var(--ink)}
+#sc .ax{fill:var(--mute)}
+.tip{min-height:48px;font-size:15px;background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.n{font-family:Archivo,sans-serif;font-weight:600}
+tfoot td{font-weight:700;border-bottom:0}
+.budget{display:flex;height:44px;border-radius:6px;overflow:hidden;margin:14px 0 8px}
+.budget div{display:flex;align-items:center;padding:0 8px;font:700 14px Archivo,sans-serif;color:#fff;white-space:nowrap;overflow:hidden}
+.bl{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+.bl i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+.scen .opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.scen button{color:var(--ink)}
+.scen button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sbar .row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.sbar .b{height:20px;border-radius:3px;background:var(--line)}
+.sbar .row.on .b{background:var(--acc)}.sbar .row.on{font-weight:700}
+.sbar .v{text-align:right;font-family:Archivo,sans-serif;font-weight:700}
+@media(max-width:560px){.sbar .row{grid-template-columns:minmax(0,1fr) 3em}.sbar .b{grid-column:1/-1;order:3}}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.out .fig .num{font-size:30px}
+.notes li{margin-bottom:8px;max-width:75ch}
+.foot{background:var(--dk);color:#c9cdd2;font-size:14px}
+.foot a{color:#6ea8ff}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap grid">
+  <div>
+   <h1>Where should US$1 million of clinic solar go in Uganda?</h1>
+   <p class="lede">I screened 1,818 health facilities across 145 districts in Energy Access Explorer, ranked districts on three indices, and allocated a US$1 million case-study budget for the Ministry of Health to 29 solar-plus-battery systems in six districts.</p>
+   <p class="by">Rasheed Adarijo · Case Study 4, Energy Data Analytics, Carnegie Mellon University · EAE run of 15 November 2026</p>
+   <div class="figs">
+    <div class="fig"><div class="num">1,818</div><span>candidate facilities</span></div>
+    <div class="fig"><div class="num">145</div><span>districts ranked</span></div>
+    <div class="fig"><div class="num">29</div><span>systems funded</span></div>
+    <div class="fig"><div class="num">~160,800</div><span>people within 2.5 km</span></div>
+   </div>
+  </div>
+  <figure class="map">
+   <img src="map.png" width="607" height="638" alt="Map of Uganda at 1 km resolution. Cells near health facilities and outside dense urban areas are coloured by Energy Access Potential, from low (pale yellow) to high (dark red); the rest of the country is grey.">
+   <div class="scale"><div style="--c:#c8ccd0">Not screened</div><div style="--c:#fde9a6">Low</div><div style="--c:#f9c74f">Low-med</div><div style="--c:#f08a24">Medium</div><div style="--c:#c8371e">Med-high</div><div style="--c:#5c0f0f">High</div></div>
+   <figcaption>Energy Access Potential at 1 km. Coloured cells are within 2.5 km of a health facility not tagged on-grid, with at most 500 people per km²: 42,328 km² holding 10.08 million people.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<section class="band dark">
+ <div class="wrap two">
+  <div class="rank">
+   <h2>Three lenses, three different top tens</h2>
+   <p class="sub">Each index answers a different question. Switch between them: only Rukungiri, Mityana and Luweero stay in the top 10 on all three.</p>
+   <div class="tabs" id="tabs"></div>
+   <p class="sub" id="q"></p>
+   <div id="rk"></div>
+   <div class="key"><span><i style="background:#6ea8ff"></i>Funded in the plan</span><span><i style="background:#f08a24"></i>High need or demand, far from the grid</span></div>
+  </div>
+  <div>
+   <h2>Why the funded six?</h2>
+   <p class="sub">Tier 1 is every district in the top 15 on all three indices, so the choice doesn't rest on one objective. Tier 2 adds the neediest district outside Tier 1. Each district is capped at 5 facilities.</p>
+   <ul class="notes" style="padding-left:18px">
+    <li><b>Tier 1, all-lens consensus:</b> Rukungiri, Mityana, Isingiro, Luweero and Kyotera.</li>
+    <li><b>Tier 2, highest need:</b> Kanungu, 4th on Assistance Need.</li>
+    <li><b>Not funded despite a top-five EAP rank:</b> Kamuli and Agago, which are 31st and 22nd on need, so delivery potential alone doesn't earn funding.</li>
+    <li><b>Not funded despite high need:</b> Lamwo, Amuru and Gulu, which are 27 to 51 km from planned lines and need a different route, such as mini-grids or larger systems.</li>
+   </ul>
+   <p class="sub" style="margin-top:14px">The district score tracks facility count most closely (Spearman ρ = +0.67) and distance to planned lines (ρ = −0.27), with only a weak link to solar resource (+0.17).</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Need meets the grid</h2>
+   <p class="sub">Each dot is a district: Assistance Need score against distance to the nearest planned distribution line. Tap or hover over a dot for its details.</p>
+   <svg id="sc" role="img" aria-label="Scatter plot of 145 districts: need score against distance to planned lines"></svg>
+   <div class="tip" id="tip">Isingiro is the neediest district but 13 km from planned lines. It is funded because it is also in the top 15 on the other two indices.</div>
+  </div>
+  <div>
+   <h2>The allocation</h2>
+   <p class="sub">A standard 5 kWp solar-plus-battery package at US$4,500 per kWp, plus five years of maintenance at 7% of capital a year: US$30,375 per facility.</p>
+   <div class="scroll"><table>
+    <thead><tr><th>District</th><th class="n">Funded</th><th class="n">EAP / Demand / Need</th><th class="n">US$</th></tr></thead>
+    <tbody id="al"></tbody>
+    <tfoot><tr><td>6 districts</td><td class="n">29</td><td></td><td class="n">880,875</td></tr></tfoot>
+   </table></div>
+   <div class="budget" id="bud"></div>
+   <ul class="bl" id="budL"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band scen" style="background:var(--panel)">
+ <div class="wrap two">
+  <div>
+   <h2>System size matters more than price</h2>
+   <p class="sub">I re-ran the allocation rule under different costs, system sizes and maintenance reserves, with a 10% overhead throughout. Pick a scenario.</p>
+   <div class="opts" id="sOpts"></div>
+   <div class="out">
+    <div class="fig"><div class="num" id="sF"></div><span>facilities funded</span></div>
+    <div class="fig"><div class="num" id="sP"></div><span>people within 2.5 km</span></div>
+    <div class="fig"><div class="num" id="sC"></div><span>all-in US$ per facility</span></div>
+   </div>
+   <p id="sW"></p>
+  </div>
+  <div class="sbar">
+   <h3>Facilities funded in each scenario</h3>
+   <div id="sB"></div>
+   <p class="sub" style="margin-top:12px">Rukungiri, Mityana and Isingiro are funded in every scenario down to the 17-facility mix. People are estimated at the pool average of 5,543 per facility.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>How the screen was built</h2>
+   <div class="scroll"><table>
+    <thead><tr><th>Layer</th><th>Filter</th><th class="n">Weight</th></tr></thead>
+    <tbody id="ly"></tbody>
+   </table></div>
+   <p class="sub" style="margin-top:12px">My first attempt used six hard filters and left only 34 facilities, so the screen rather than the ranking decided the answer. This version keeps two hard filters and weights the rest.</p>
+  </div>
+  <div>
+   <h2>What could change the answer</h2>
+   <ul class="notes">
+    <li><b>The screen drives the ranking.</b> Against my first, stricter screen, district scores correlate at only ρ = +0.16, and Kasese fell from 2nd to 115th.</li>
+    <li><b>No facility level or verified power status.</b> A uniform 5 kWp suits a HC II or small HC III. A full HC III needs about 43 kWp.</li>
+    <li><b>No district populations in the export.</b> People reached uses a pool average, and real catchments vary from 204 to 12,474 people per facility.</li>
+    <li><b>Costs are proxies.</b> US$4,500 per kWp is a multi-country average, and Ugandan tenders may differ by about ±30%.</li>
+   </ul>
+   <h3 style="margin-top:18px">Recommended next steps for the Ministry</h3>
+   <ul class="notes">
+    <li>Verify candidate sites in the six districts before procuring.</li>
+    <li>Commit Tier 1 first: 25 facilities for about US$759,000 with reserves. Release Kanungu once tenders confirm prices.</li>
+    <li>Plan a separate pathway, such as mini-grids, for Lamwo, Amuru and Gulu.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<footer class="band foot">
+ <div class="wrap">
+  <p>This is a screening result: it shows where to look first, not what will be found there. Data: Energy Access Explorer, World Resources Institute. Costs: SEforALL and UNDP (2026), cross-checked against Gavi's Uganda programme.</p>
+  <p>Rasheed Adarijo · <a href="../../">Portfolio home</a> · <a href="../battery-swap/">Keke battery-swap calculator</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const RAW=[["Rukungiri",100.0,85.8,99.3,43,2.43,0.83,1,1874],["Mityana",97.3,85.4,86.0,38,3.39,1.24,0,1927],["Luweero",96.1,84.8,76.8,30,3.87,1.02,0,1988],["Kamuli",86.1,74.7,60.7,17,3.13,1.04,0,2082],["Agago",84.2,79.9,64.8,35,6.45,2.35,0,2172],["Adjumani",83.6,77.1,57.6,32,4.05,3.33,0,2144],["Ntungamo",83.2,73.9,78.6,28,4.34,0.93,0,1882],["Rakai",82.9,75.7,78.3,28,5.25,1.45,0,1873],["Nakasongola",82.6,71.2,57.7,32,2.6,1.33,0,2100],["Tororo",82.0,75.3,51.7,18,6.03,0.88,0,2161],["Isingiro",81.5,86.4,100.0,31,12.96,1.55,0,1857],["Kyotera",80.9,81.6,76.1,32,10.58,1.09,0,1894],["Oyam",80.7,89.5,69.6,27,14.9,2.14,0,2156],["Ibanda",80.3,69.3,78.2,31,2.91,1.07,0,1877],["Amuria",79.0,71.7,51.3,23,4.26,2.14,0,2216],["Serere",78.7,69.7,46.6,18,2.66,2.68,0,2219],["Dokolo",75.7,70.4,54.5,21,4.95,2.59,0,2184],["Yumbe",74.4,66.5,37.1,11,3.45,2.24,0,2122],["Alebtong",73.5,65.0,46.2,19,3.28,1.98,0,2194],["Katakwi",72.5,66.4,44.8,20,2.58,4.4,0,2244],["Mubende",71.8,64.5,78.2,20,4.1,1.74,0,1918],["Mukono",71.8,71.6,63.1,20,7.41,3.23,0,1985],["Soroti",71.7,59.7,40.7,15,1.32,1.45,0,2233],["Kanungu",71.6,64.0,80.2,26,4.7,0.9,1,1865],["Kyenjojo",70.5,63.1,71.4,22,4.52,1.15,0,1933],["Kumi",70.1,59.5,34.1,9,2.22,1.34,0,2233],["Terego",69.6,70.0,54.6,21,3.86,7.41,0,2131],["Bugiri",69.5,65.8,48.2,13,6.5,1.51,0,2135],["Luuka",69.2,58.0,36.0,8,1.93,1.18,0,2075],["Jinja City",67.4,60.1,1.0,2,4.48,1.0,0,2032],["Buyende",66.5,57.8,40.9,11,3.55,1.02,0,2173],["Sheema",66.3,55.3,63.8,22,2.28,0.69,0,1836],["Bushenyi",66.1,57.1,69.9,24,3.43,0.85,0,1824],["Lira",65.9,63.7,44.6,13,6.68,2.14,0,2188],["Mpigi",65.8,61.7,61.8,20,6.27,1.25,1,1935],["Lwengo",65.4,57.3,52.8,15,3.82,1.03,0,1879],["Kole",65.2,63.3,47.2,13,7.7,1.19,0,2176],["Namutumba",64.8,54.8,38.9,9,2.21,1.38,0,2147],["Kayunga",64.5,52.9,42.0,9,1.78,0.66,0,2061],["Kikuube",64.2,57.3,59.4,19,3.53,2.06,0,1997],["Kassanda",64.2,58.8,66.2,22,3.54,3.16,0,1932],["Pader",63.7,86.8,67.9,32,23.17,2.09,0,2172],["Ngora",63.5,52.9,27.3,7,2.19,0.83,0,2266],["Buikwe",63.3,55.1,41.4,9,3.46,1.13,0,2002],["Kiryandongo",63.2,58.9,49.2,15,3.99,3.38,0,2084],["Kwania",62.7,54.8,44.9,16,3.34,1.47,0,2167],["Kitgum",61.0,57.8,48.5,19,5.36,2.45,0,2142],["Busia",60.5,52.9,27.1,5,3.47,1.39,0,2172],["Kalungu",60.4,50.0,49.2,13,2.46,0.47,0,1917],["Kazo",60.2,58.7,69.5,26,7.47,1.38,0,1912],["Moyo",59.2,58.2,39.6,16,6.05,3.17,0,2110],["Nakaseke",59.2,64.3,58.0,20,12.44,0.58,0,1988],["Omoro",58.8,97.5,71.7,29,33.22,1.89,0,2152],["Kamwenge",58.7,52.3,61.8,13,4.37,1.14,0,1917],["Obongi",58.4,62.9,37.0,18,2.28,11.16,0,2146],["Kabale",58.1,49.4,62.5,20,2.77,1.19,0,1799],["Kaliro",57.5,46.2,24.8,2,1.22,0.92,0,2152],["Soroti City",57.0,45.1,11.8,0,1.11,0.62,0,2237],["Kalaki",57.0,58.8,39.8,12,9.93,0.78,0,2200],["Zombo",56.9,51.6,38.4,8,4.58,1.57,0,2048],["Kaabong",56.6,50.7,37.1,13,2.95,2.92,0,2149],["Madi-Okollo",56.3,56.7,49.9,18,5.45,4.57,0,2124],["Mayuge",55.9,54.4,34.4,7,5.54,3.16,0,2110],["Kiboga",55.8,52.2,53.4,19,4.86,2.37,0,1972],["Mbale City",55.7,43.6,6.7,0,1.11,0.33,0,2020],["Apac",55.7,50.4,42.9,12,4.82,1.15,0,2134],["Pallisa",55.4,52.6,24.9,5,6.14,1.51,0,2185],["Namayingo",55.3,61.9,35.7,7,8.51,5.63,1,2179],["Jinja",54.8,46.8,23.8,2,3.27,0.87,0,2030],["Bukedea",54.8,48.8,36.3,9,4.46,1.03,0,2141],["Masindi",54.6,49.4,44.3,14,4.81,1.2,0,2026],["Kapelebyong",54.5,53.8,36.1,12,4.05,5.18,0,2211],["Bugweri",54.4,44.8,29.0,5,2.23,0.8,0,2111],["Kotido",54.3,47.5,29.3,7,2.55,2.51,0,2202],["Otuke",53.9,58.4,45.9,17,9.79,2.57,0,2188],["Amolatar",53.8,65.5,50.2,15,15.99,1.01,0,2200],["Ssembabule",53.4,55.0,63.6,20,9.5,0.85,0,1895],["Iganga",53.3,44.0,28.9,3,2.12,1.05,0,2099],["Kagadi",53.1,44.0,48.6,6,2.4,0.93,0,1980],["Nebbi",53.0,54.0,41.9,8,6.28,3.9,0,2120],["Maracha",52.7,57.3,37.8,8,10.69,1.59,0,2109],["Wakiso",52.3,52.0,32.2,6,6.88,2.26,0,1965],["Rukiga",52.0,46.1,58.3,19,4.22,1.12,0,1839],["Bukomansimbi",51.8,42.6,46.7,11,2.37,0.78,0,1895],["Lyantonde",51.5,46.4,58.8,21,4.69,1.14,0,1880],["Kabarole",51.1,49.5,53.2,15,7.1,1.03,0,1894],["Budaka",51.0,40.1,15.8,0,1.24,0.76,0,2098],["Gomba",50.7,47.1,56.4,18,5.2,1.64,0,1914],["Lira City",50.3,43.3,20.3,2,3.27,1.22,0,2180],["Butaleja",50.1,44.7,29.7,4,4.09,1.54,0,2126],["Hoima",50.0,49.8,52.0,13,7.42,1.56,0,2020],["Kiruhura",49.9,43.5,59.3,23,3.89,0.95,0,1890],["Kaberamaido",49.8,60.6,38.5,9,14.63,1.54,0,2190],["Butebo",49.5,41.2,19.4,2,2.29,1.38,0,2114],["Kitagwenda",49.3,47.1,49.3,11,6.75,0.78,0,1918],["Nakapiripirit",49.3,44.3,24.8,3,3.49,2.38,0,2214],["Kapchorwa",48.4,40.2,28.7,6,2.6,1.0,0,2128],["Arua City",47.7,41.6,25.4,3,2.14,2.9,0,2111],["Mitooma",47.7,39.6,57.1,10,2.28,1.36,0,1850],["Moroto",47.6,49.9,31.9,7,7.37,3.33,0,2217],["Koboko",47.4,47.6,35.5,5,6.46,2.66,0,2086],["Kyankwanzi",46.7,51.8,50.7,11,10.59,1.67,0,1996],["Nabilatuk",46.5,40.3,19.5,1,2.61,2.21,0,2225],["Kakumiro",46.3,48.1,59.2,7,8.93,1.06,0,1966],["Rubanda",46.1,39.9,62.9,13,3.25,1.55,0,1755],["Mbarara",45.5,39.2,53.1,10,3.8,0.78,0,1858],["Butambala",45.4,41.7,47.2,10,5.06,1.29,0,1917],["Lamwo",45.3,84.7,77.1,17,27.16,7.96,8,2102],["Arua",44.4,40.4,31.9,5,3.91,2.21,0,2093],["Kibuku",43.8,44.1,24.2,1,7.22,1.62,0,2146],["Kween",43.5,39.7,32.9,5,3.54,2.78,0,2170],["Kyegegwa",43.1,35.8,49.7,6,2.32,1.53,0,1918],["Rwampara",43.0,39.5,52.9,11,5.34,0.91,0,1831],["Masaka",42.6,36.1,43.3,8,3.36,0.88,0,1932],["Kasese",42.2,39.0,53.4,12,4.42,2.1,0,1871],["Hoima City",42.1,34.9,30.8,3,3.14,0.64,0,1983],["Mbarara City",40.0,33.2,32.6,3,2.68,1.19,0,1862],["Bukwo",39.8,40.3,31.8,4,5.2,3.69,0,2150],["Amuru",38.7,91.0,76.8,24,38.6,4.1,0,2124],["Abim",38.4,42.7,31.7,2,9.59,1.53,0,2159],["Masaka City",38.2,35.5,31.2,2,5.72,0.65,0,1911],["Manafwa",38.0,32.6,23.6,0,4.0,0.68,0,2040],["Kibaale",37.6,45.8,57.0,12,12.69,0.9,0,1948],["Pakwach",36.8,47.7,36.3,2,7.95,7.86,0,2152],["Bulambuli",36.6,37.5,32.7,4,7.71,0.99,0,2145],["Napak",36.2,44.8,33.2,3,9.85,4.1,0,2180],["Buhweju",35.7,35.1,62.2,12,6.45,1.23,0,1777],["Sironko",34.5,30.9,33.2,3,4.25,1.41,0,1928],["Kisoro",32.8,28.5,54.7,9,3.91,1.1,0,1756],["Karenga",32.8,30.1,32.4,3,3.33,2.97,0,2039],["Fort Portal City",31.0,29.9,26.9,0,6.48,0.48,0,1859],["Ntoroko",30.9,33.6,37.4,4,8.15,1.36,0,1964],["Rubirizi",30.8,37.9,43.4,6,10.13,2.34,1,1898],["Gulu",30.6,100.0,74.3,20,50.93,2.27,0,2153],["Buvuma",29.8,52.5,42.2,6,11.36,12.07,0,2124],["Amudat",29.0,55.0,31.0,1,6.18,20.03,0,2267],["Mbale",26.7,21.4,32.0,0,2.02,2.02,0,1922],["Nwoya",23.9,78.5,67.1,13,41.63,1.32,0,2106],["Buliisa",23.4,67.0,46.0,5,33.99,1.84,0,2132],["Bunyangabu",21.5,21.7,47.9,4,5.64,1.65,0,1780],["Kalangala",17.7,64.3,59.1,10,27.68,10.4,1,1972],["Gulu City",13.4,89.5,51.4,4,55.21,1.09,0,2138],["Bundibugyo",12.6,25.0,48.1,0,12.84,1.82,0,1861],["Namisindwa",12.1,21.6,40.4,0,10.0,2.8,0,1864],["Bududa",1.0,1.0,49.2,0,1.6,4.3,0,1688]];
+const D=RAW.map(([n,ea,de,ne,f,pl,ex,mg,ghi])=>({n,ea,de,ne,f,pl,ex,mg,ghi}));
+for(const k of['ea','de','ne'])for(const d of D)d[k+'R']=1+D.filter(x=>x[k]>d[k]).length;
+const FUND={Rukungiri:5,Mityana:5,Isingiro:5,Luweero:5,Kyotera:5,Kanungu:4};
+const FAR=['Lamwo','Amuru','Gulu'];
+const IX=[
+ {k:'ea',n:'Energy Access Potential',q:'Where can a small budget become working, maintainable systems fastest? Combines demand and supply.'},
+ {k:'de',n:'Demand',q:'Where is the need for electricity services highest?'},
+ {k:'ne',n:'Assistance Need',q:'Where is extra financial support most needed?'}];
+const $=id=>document.getElementById(id);
+let cur=0;
+$('tabs').innerHTML=IX.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${x.n}</button>`).join('');
+function rank(){
+ const x=IX[cur],o=IX.filter((_,i)=>i!==cur);
+ $('q').textContent=x.q;
+ const top=[...D].sort((a,b)=>b[x.k]-a[x.k]).slice(0,15);
+ $('rk').innerHTML=top.map(d=>`<div class="row${FUND[d.n]?' f':FAR.includes(d.n)?' x':''}"><span class="no">${d[x.k+'R']}</span><span class="nm">${d.n}</span><div class="bar" style="width:${d[x.k]}%"></div><span class="oth">${o.map(y=>y.n.split(' ')[0]+' '+d[y.k+'R']).join(' · ')}</span></div>`).join('');
+ document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===cur)));
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;rank()}});
+rank();
+
+const svg=$('sc'),NS='http://www.w3.org/2000/svg';
+function tipFor(d){return `${d.n}: Need score ${d.ne.toFixed(1)}% (rank ${d.neR}), ${d.pl.toFixed(1)} km to planned lines, ${d.f} candidate facilities. EAP rank ${d.eaR}, Demand rank ${d.deR}.${FUND[d.n]?' Funded: '+FUND[d.n]+' facilities.':''}`}
+function scatter(){
+ const W=svg.clientWidth,H=svg.clientHeight,m={l:44,r:12,t:12,b:40},xm=Math.ceil(Math.max(...D.map(d=>d.pl))/10)*10;
+ const X=v=>m.l+v/xm*(W-m.l-m.r),Y=v=>H-m.b-v/100*(H-m.t-m.b);
+ let s='';
+ for(let v=0;v<=100;v+=25)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ for(let v=0;v<=xm;v+=10)s+=`<text class="ax" x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${v}</text>`;
+ s+=`<text class="ax" x="${(W+m.l)/2}" y="${H-4}" text-anchor="middle">km to nearest planned distribution line</text>`;
+ s+=`<text class="ax" transform="translate(12 ${(H-m.b+m.t)/2}) rotate(-90)" text-anchor="middle">Need score, %</text>`;
+ const ord=[...D].sort((a,b)=>(FUND[a.n]||FAR.includes(a.n)?1:0)-(FUND[b.n]||FAR.includes(b.n)?1:0));
+ s+=ord.map(d=>{const c=FUND[d.n]?'var(--acc)':FAR.includes(d.n)?'#f08a24':'var(--mute)',r=FUND[d.n]||FAR.includes(d.n)?7:4.5,op=FUND[d.n]||FAR.includes(d.n)?1:.45;
+  return `<circle cx="${X(d.pl)}" cy="${Y(d.ne)}" r="${r}" fill="${c}" fill-opacity="${op}" data-n="${d.n}" tabindex="${FUND[d.n]||FAR.includes(d.n)?0:-1}"><title>${d.n}</title></circle>`}).join('');
+ const lab=D.filter(d=>FUND[d.n]||FAR.includes(d.n)).map(d=>({d,x:X(d.pl),y:Y(d.ne)+4,right:X(d.pl)<W-90})).sort((a,b)=>a.y-b.y);
+ const placed=[];
+ for(const l of lab){const w=l.d.n.length*7.5+4,x0=l.right?l.x+10:l.x-10-w;l.x0=x0;l.w=w;
+  while(placed.some(p=>Math.abs(p.y-l.y)<15&&p.x0<x0+w&&x0<p.x0+p.w))l.y+=15;placed.push(l)}
+ s+=lab.map(l=>`${Math.abs(l.y-(Y(l.d.ne)+4))>2?`<line x1="${l.x}" y1="${Y(l.d.ne)}" x2="${l.right?l.x+9:l.x-9}" y2="${l.y-4}" stroke="var(--mute)"/>`:''}<text x="${l.right?l.x+10:l.x-10}" y="${l.y}" text-anchor="${l.right?'start':'end'}" style="font-weight:600">${l.d.n}</text>`).join('');
+ svg.innerHTML=s;
+}
+const ro=new ResizeObserver(scatter);ro.observe(svg);
+function pick(e){const c=e.target.closest('circle');if(c){const d=D.find(x=>x.n===c.dataset.n);$('tip').textContent=tipFor(d)}}
+svg.addEventListener('pointermove',pick);svg.addEventListener('click',pick);svg.addEventListener('focusin',pick);
+
+$('al').innerHTML=Object.entries(FUND).map(([n,k])=>{const d=D.find(x=>x.n===n);return `<tr><td>${n}${n==='Kanungu'?' <span class="sub">(Tier 2)</span>':''}</td><td class="n">${k} of ${d.f}</td><td class="n">${d.eaR} / ${d.deR} / ${d.neR}</td><td class="n">${(k*30375).toLocaleString('en-US')}</td></tr>`}).join('');
+const BU=[['Solar + battery capital',652500,'#1f5fbf'],['5-year maintenance reserve',228375,'#4f86d9'],['Verification, procurement, M&E',100000,'#15181c'],['Contingency',19125,'#8a9098']];
+$('bud').innerHTML=BU.map(([n,v,c])=>`<div style="flex:${v};background:${c}">${v>150000?Math.round(v/10000)+'%':''}</div>`).join('');
+$('budL').innerHTML=BU.map(([n,v,c])=>`<li><i style="background:${c}"></i>${n}: US$${v.toLocaleString('en-US')}</li>`).join('');
+
+const SC=[
+ ['Low cost, US$3,500/kWp',23625,38,210649,'Tier 1 plus Kanungu (5), Ntungamo (5) and Rakai (3).'],
+ ['Base: 5 kWp at US$4,500/kWp',30375,29,160759,'Five Tier 1 districts at 5 each, plus Kanungu at 4.'],
+ ['High cost, US$6,000/kWp',40500,22,121955,'Tier 1 intact except Kyotera, cut to 2; Kanungu dropped.'],
+ ['HC III-sized, 12 kWp a site',72900,12,66521,'Rukungiri 5, Mityana 5, Isingiro 2.'],
+ ['Half HC III, half HC II',51638,17,94238,'Rukungiri 5, Mityana 5, Isingiro 5, Luweero 2, assuming a 50/50 split.'],
+ ['No maintenance reserve',22500,40,221736,'Adds Kanungu, Ntungamo and Rakai at 5 each, but leaves nothing to keep systems working.'],
+ ['10-year maintenance reserve',38250,23,127498,'Tier 1 at 5 each in four districts; Kyotera cut to 3.']];
+let sc=1;
+$('sOpts').innerHTML=SC.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sc}">${s[0]}</button>`).join('');
+function scen(){
+ const s=SC[sc];$('sF').textContent=s[2];$('sP').textContent=s[3].toLocaleString('en-US');$('sC').textContent=s[1].toLocaleString('en-US');$('sW').textContent=s[4];
+ $('sB').innerHTML=SC.map((x,i)=>`<div class="row${i===sc?' on':''}"><span>${x[0]}</span><div class="b" style="width:${x[2]/40*100}%"></div><span class="v">${x[2]}</span></div>`).join('');
+ document.querySelectorAll('#sOpts button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sc)));
+}
+$('sOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sc=+b.dataset.i;scen()}});
+scen();
+
+const LY=[['Health facilities, proximity','Within 2.5 km; on-grid facilities removed',3],['Population density','Up to 500 people per km²',3],['Relative Wealth Index','None',3],['Global horizontal irradiation','Full range',3],['Planned distribution lines','None',3],['Existing lines','None',1],['Mini-grids','None',1]];
+$('ly').innerHTML=LY.map(([a,b,c])=>`<tr><td>${a}</td><td>${b}</td><td class="n">${c}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
